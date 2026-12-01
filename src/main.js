@@ -11,7 +11,6 @@ import { renderRawViewInspector } from './components/rawViewInspector.js';
 import { renderReportExporter } from './components/reportExporter.js';
 import {
   initGlassSheen,
-  initHeroSpecimen,
   prefersReducedMotion,
   setDetailsOpenSmooth,
 } from './ui/motion.js';
@@ -184,6 +183,7 @@ function bootstrap() {
   const collapseAllBtn = document.getElementById('collapse-all-btn');
   const heroUploadCta = document.getElementById('hero-upload-cta');
   const heroSampleCta = document.getElementById('hero-sample-cta');
+  const atsGuideCompareBtn = document.getElementById('ats-guide-compare');
   const navRubricLink = document.getElementById('nav-rubric-link');
 
   if (
@@ -288,24 +288,15 @@ function bootstrap() {
     });
   }
 
-  initHeroSpecimen({
-    onLoadStrongSample: () => {
-      currentDoc = SAMPLE_STRONG_DOC;
+  atsGuideCompareBtn?.addEventListener('click', () => {
+    currentDoc = SAMPLE_BROKEN_DOC;
+    if (!currentJd.trim()) {
       currentJd = SAMPLE_STRONG_JD;
       uploadPanel.setJdText(SAMPLE_STRONG_JD);
-      uploadPanel.showLoadedDoc(SAMPLE_STRONG_DOC);
-      runDiagnostic();
-    },
-    onLoadBrokenSample: () => {
-      currentDoc = SAMPLE_BROKEN_DOC;
-      if (!currentJd.trim()) {
-        currentJd = SAMPLE_STRONG_JD;
-        uploadPanel.setJdText(SAMPLE_STRONG_JD);
-      }
-      uploadPanel.showLoadedDoc(SAMPLE_BROKEN_DOC);
-      runDiagnostic();
-    },
-    onAfterLoad: scrollToDashboard,
+    }
+    uploadPanel.showLoadedDoc(SAMPLE_BROKEN_DOC);
+    runDiagnostic();
+    scrollToDashboard();
   });
 
   heroUploadCta?.addEventListener('click', () => {

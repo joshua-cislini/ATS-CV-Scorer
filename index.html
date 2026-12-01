@@ -124,154 +124,102 @@
         </div>
 
         <div class="hero-visual" data-enter-item>
-          <div id="hero-specimen" class="glass-card glass-interactive specimen-frame">
-            <div class="specimen-toolbar">
-              <div class="segmented-control" role="group" aria-label="Specimen layout mode">
-                <button
-                  type="button"
-                  class="segmented-btn caption-4"
-                  data-specimen-mode="clean"
-                  aria-pressed="true"
-                >
-                  Clean layout
-                </button>
-                <button
-                  type="button"
-                  class="segmented-btn caption-4"
-                  data-specimen-mode="broken"
-                  aria-pressed="false"
-                >
-                  2-column trap
-                </button>
+          <aside id="ats-guide-card" class="glass-card glass-interactive ats-guide-card" aria-labelledby="ats-guide-heading">
+            <div class="ats-guide-header">
+              <div class="section-title-stack">
+                <h2 id="ats-guide-heading" class="title-3">What matters to an ATS</h2>
+                <p class="caption-5 text-muted">How resume parsers actually read your file</p>
               </div>
-              <button
-                type="button"
-                id="hero-specimen-pause"
-                class="btn btn-ghost button-xsm"
-                aria-pressed="false"
-                aria-label="Pause optical scan animation"
-              >
-                Pause
+              <span class="caption-4 telemetry-tag">4 core rules</span>
+            </div>
+
+            <ul class="ats-guide-list">
+              <li class="ats-guide-item">
+                <div class="ats-guide-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="3" y="3" width="18" height="18" rx="2" />
+                    <line x1="9" y1="3" x2="9" y2="21" />
+                    <line x1="14" y1="8" x2="18" y2="8" />
+                    <line x1="14" y1="13" x2="18" y2="13" />
+                  </svg>
+                </div>
+                <div class="ats-guide-copy">
+                  <div class="ats-guide-item-head">
+                    <h3 class="title-4">Reading order over visual layout</h3>
+                    <span class="caption-5 telemetry-tag">Layout</span>
+                  </div>
+                  <p class="caption-2 text-secondary">
+                    Parsers extract linear text streams rather than page visuals. Multi-column grids, tables, and text boxes frequently scramble line order.
+                  </p>
+                </div>
+              </li>
+
+              <li class="ats-guide-item">
+                <div class="ats-guide-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="3" y="5" width="18" height="14" rx="2" />
+                    <polyline points="3 7 12 13 21 7" />
+                  </svg>
+                </div>
+                <div class="ats-guide-copy">
+                  <div class="ats-guide-item-head">
+                    <h3 class="title-4">Keep contact details in the body</h3>
+                    <span class="caption-5 telemetry-tag">Contacts</span>
+                  </div>
+                  <p class="caption-2 text-secondary">
+                    Many ATS engines skip page headers and footers. Place your email, phone, and profile links inside the main body flow.
+                  </p>
+                </div>
+              </li>
+
+              <li class="ats-guide-item">
+                <div class="ats-guide-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="4 7 4 4 20 4 20 7" />
+                    <line x1="9" y1="20" x2="15" y2="20" />
+                    <line x1="12" y1="4" x2="12" y2="20" />
+                  </svg>
+                </div>
+                <div class="ats-guide-copy">
+                  <div class="ats-guide-item-head">
+                    <h3 class="title-4">Standard headings &amp; Unicode text</h3>
+                    <span class="caption-5 telemetry-tag">Encoding</span>
+                  </div>
+                  <p class="caption-2 text-secondary">
+                    Familiar labels (Experience, Education, Skills) and selectable fonts prevent dropped sections, broken ligatures, and unreadable icon glyphs.
+                  </p>
+                </div>
+              </li>
+
+              <li class="ats-guide-item">
+                <div class="ats-guide-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="11" cy="11" r="7" />
+                    <line x1="21" y1="21" x2="16.65" y2="16.65" />
+                  </svg>
+                </div>
+                <div class="ats-guide-copy">
+                  <div class="ats-guide-item-head">
+                    <h3 class="title-4">Parsers index — recruiters decide</h3>
+                    <span class="caption-5 telemetry-tag">Matching</span>
+                  </div>
+                  <p class="caption-2 text-secondary">
+                    There is no universal auto-rejector. Recruiters search and filter parsed fields by canonical skills, clear date ranges, and measurable impact.
+                  </p>
+                </div>
+              </li>
+            </ul>
+
+            <div class="ats-guide-footer">
+              <div class="ats-guide-note">
+                <span class="status-dot" aria-hidden="true"></span>
+                <span class="caption-4 text-secondary">Deterministic parser checks · No opaque AI score</span>
+              </div>
+              <button type="button" id="ats-guide-compare" class="link-inline-accent caption-4">
+                See a broken layout
               </button>
             </div>
-
-            <div class="specimen-stage">
-              <div class="specimen-sheet-wrap" aria-hidden="true">
-                <svg class="specimen-sheet-svg" viewBox="0 0 216 256" width="216" height="256">
-                  <rect class="sheet-paper" x="2" y="2" width="212" height="252" rx="8" />
-                  <!-- Header contact zone -->
-                  <rect class="sheet-header-zone" x="12" y="10" width="192" height="24" rx="4" />
-                  <rect class="sheet-block-title" x="20" y="18" width="92" height="7" rx="2" />
-                  <rect class="sheet-block-meta" x="20" y="29" width="136" height="4" rx="2" />
-
-                  <!-- Clean single-column geometry -->
-                  <g class="specimen-clean-blocks">
-                    <rect class="sheet-block-heading" x="20" y="48" width="54" height="5" rx="2" />
-                    <rect class="sheet-block-line" x="20" y="59" width="132" height="4" rx="2" />
-                    <rect class="sheet-block-date" x="164" y="59" width="32" height="4" rx="2" />
-                    <rect class="sheet-block-line" x="20" y="69" width="174" height="4" rx="2" />
-                    <rect class="sheet-block-line" x="20" y="79" width="152" height="4" rx="2" />
-
-                    <rect class="sheet-block-heading" x="20" y="99" width="66" height="5" rx="2" />
-                    <rect class="sheet-block-line" x="20" y="110" width="126" height="4" rx="2" />
-                    <rect class="sheet-block-date" x="164" y="110" width="32" height="4" rx="2" />
-                    <rect class="sheet-block-line" x="20" y="120" width="170" height="4" rx="2" />
-                    <rect class="sheet-block-line" x="20" y="130" width="158" height="4" rx="2" />
-                    <rect class="sheet-block-line" x="20" y="140" width="144" height="4" rx="2" />
-
-                    <rect class="sheet-block-heading" x="20" y="160" width="48" height="5" rx="2" />
-                    <rect class="sheet-block-line" x="20" y="171" width="166" height="4" rx="2" />
-                    <rect class="sheet-block-line" x="20" y="181" width="138" height="4" rx="2" />
-
-                    <rect class="sheet-block-heading" x="20" y="201" width="58" height="5" rx="2" />
-                    <rect class="sheet-block-line" x="20" y="212" width="150" height="4" rx="2" />
-                    <rect class="sheet-block-line" x="20" y="222" width="120" height="4" rx="2" />
-                  </g>
-
-                  <!-- Broken 2-column geometry -->
-                  <g class="specimen-broken-blocks">
-                    <rect class="sheet-col-guide" x="18" y="44" width="68" height="196" rx="4" />
-                    <rect class="sheet-col-guide" x="94" y="44" width="104" height="196" rx="4" />
-
-                    <rect class="sheet-block-heading" x="24" y="52" width="42" height="5" rx="2" />
-                    <rect class="sheet-block-line" x="24" y="64" width="54" height="4" rx="2" />
-                    <rect class="sheet-block-line" x="24" y="74" width="46" height="4" rx="2" />
-                    <rect class="sheet-block-line" x="24" y="90" width="52" height="4" rx="2" />
-                    <rect class="sheet-block-line" x="24" y="100" width="40" height="4" rx="2" />
-                    <rect class="sheet-block-line" x="24" y="120" width="50" height="4" rx="2" />
-                    <rect class="sheet-block-line" x="24" y="138" width="44" height="4" rx="2" />
-
-                    <rect class="sheet-block-heading" x="102" y="52" width="58" height="5" rx="2" />
-                    <rect class="sheet-block-line" x="102" y="64" width="88" height="4" rx="2" />
-                    <rect class="sheet-block-line" x="102" y="74" width="80" height="4" rx="2" />
-                    <rect class="sheet-block-line" x="102" y="90" width="86" height="4" rx="2" />
-                    <rect class="sheet-block-line" x="102" y="100" width="74" height="4" rx="2" />
-                    <rect class="sheet-block-line" x="102" y="120" width="88" height="4" rx="2" />
-                    <rect class="sheet-block-line" x="102" y="138" width="76" height="4" rx="2" />
-                    <rect class="sheet-block-line" x="102" y="162" width="84" height="4" rx="2" />
-                    <rect class="sheet-block-line" x="102" y="182" width="70" height="4" rx="2" />
-                  </g>
-
-                  <!-- Reading order flow paths -->
-                  <path
-                    class="specimen-path-clean"
-                    d="M 24 22 L 154 22 L 24 61 L 190 61 L 24 112 L 190 112 L 24 173 L 180 173 L 24 214 L 160 214"
-                  />
-                  <g class="specimen-path-broken">
-                    <path
-                      class="specimen-jump-path"
-                      d="M 28 66 L 178 66 L 28 76 L 176 76 L 28 92 L 178 92 L 28 122 L 176 122"
-                    />
-                    <circle class="specimen-jump-dot" cx="102" cy="66" r="3.5" />
-                    <circle class="specimen-jump-dot" cx="102" cy="76" r="3.5" />
-                    <circle class="specimen-jump-dot" cx="102" cy="92" r="3.5" />
-                    <circle class="specimen-jump-dot" cx="102" cy="122" r="3.5" />
-                  </g>
-
-                  <!-- Optical scan beam -->
-                  <g class="specimen-scan-beam">
-                    <rect class="scan-trail" x="6" y="0" width="204" height="14" rx="2" />
-                    <rect class="scan-line" x="6" y="12" width="204" height="2" rx="1" />
-                  </g>
-                </svg>
-              </div>
-
-              <svg class="specimen-hub-svg" viewBox="0 0 56 184" width="56" height="184" aria-hidden="true">
-                <path class="hub-track" d="M 2 92 C 24 92, 24 30, 54 30" />
-                <path class="hub-track" d="M 2 92 L 54 92" />
-                <path class="hub-track" d="M 2 92 C 24 92, 24 154, 54 154" />
-                <path class="hub-pulse hub-pulse-1" d="M 2 92 C 24 92, 24 30, 54 30" />
-                <path class="hub-pulse hub-pulse-2" d="M 2 92 L 54 92" />
-                <path class="hub-pulse hub-pulse-3" d="M 2 92 C 24 92, 24 154, 54 154" />
-                <circle class="hub-node" cx="4" cy="92" r="3.5" />
-              </svg>
-
-              <div class="specimen-lanes">
-                <div class="specimen-lane">
-                  <div class="lane-meta caption-5 text-muted">Text layer</div>
-                  <div id="spec-lane-text" class="lane-value body-4 tabular mono">25 / 25</div>
-                </div>
-                <div class="specimen-lane">
-                  <div class="lane-meta caption-5 text-muted">Reading order</div>
-                  <div id="spec-lane-layout" class="lane-value body-4 tabular mono">30 / 30</div>
-                </div>
-                <div class="specimen-lane specimen-lane-accent">
-                  <div class="lane-meta caption-5 text-muted">Overall score</div>
-                  <div id="spec-lane-total" class="lane-value title-3 tabular mono">94 / 100</div>
-                </div>
-              </div>
-            </div>
-
-            <div class="specimen-footer">
-              <div class="specimen-status">
-                <span class="specimen-status-dot" aria-hidden="true"></span>
-                <span id="spec-status-text" class="caption-4 tabular">Single-column flow · 0 reading-order jumps</span>
-              </div>
-              <button type="button" id="hero-specimen-load" class="link-inline-accent caption-4">
-                Open full diagnostic
-              </button>
-            </div>
-          </div>
+          </aside>
         </div>
       </section>
 

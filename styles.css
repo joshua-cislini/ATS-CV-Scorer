@@ -1049,317 +1049,103 @@
     transform: scaleX(1);
   }
 
-  /* Hero Interactive Optical Specimen */
-  .specimen-frame {
-    padding: var(--space-200);
+  /* Hero ATS Guide Card */
+  .ats-guide-card {
+    padding: var(--space-300);
     display: flex;
     flex-direction: column;
     gap: var(--space-200);
     box-shadow: var(--glass-rim), var(--shadow-elevated);
   }
 
-  .specimen-toolbar {
+  .ats-guide-header {
     display: flex;
     flex-wrap: wrap;
     justify-content: space-between;
-    align-items: center;
-    gap: var(--space-75);
+    align-items: flex-start;
+    gap: var(--space-100);
   }
 
-  .specimen-stage {
-    display: grid;
-    grid-template-columns: auto 56px minmax(0, 1fr);
-    align-items: center;
+  .ats-guide-list {
+    list-style: none;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
     gap: var(--space-100);
-    padding: var(--space-200);
+  }
+
+  .ats-guide-item {
+    display: grid;
+    grid-template-columns: 32px minmax(0, 1fr);
+    gap: var(--space-100);
+    align-items: start;
+    padding: var(--space-100) var(--space-200);
     border-radius: var(--radius-md);
     background: var(--bg-glass-nested);
     border: 1px solid var(--border);
+    transition: transform var(--duration-fast) var(--ease-out-quint),
+      border-color var(--duration-fast) var(--ease-out-quint),
+      background-color var(--duration-fast) var(--ease-out-quint);
   }
 
-  .specimen-sheet-wrap {
-    width: 216px;
-    flex-shrink: 0;
+  .ats-guide-item:hover {
+    transform: translateY(-1px);
+    border-color: var(--border-strong);
+    background: var(--bg-glass-strong);
   }
 
-  .specimen-sheet-svg {
-    display: block;
-    width: 100%;
-    height: auto;
-  }
-
-  .sheet-paper {
-    fill: var(--bg-glass-strong);
-    stroke: var(--border-strong);
-    stroke-width: 1;
-  }
-
-  .sheet-header-zone {
-    fill: var(--bg-glass-nested);
-    stroke: var(--border);
-    stroke-width: 1;
-    transition: stroke var(--duration-feedback) var(--ease-out-quint),
-      fill var(--duration-feedback) var(--ease-out-quint);
-  }
-
-  .specimen-frame.is-broken .sheet-header-zone {
-    fill: var(--fail-bg);
-    stroke: var(--fail-border);
-  }
-
-  .sheet-block-title {
-    fill: var(--text-primary);
-    opacity: 0.85;
-  }
-
-  .sheet-block-meta {
-    fill: var(--text-muted);
-    opacity: 0.65;
-  }
-
-  .sheet-block-heading {
-    fill: var(--text-primary);
-    opacity: 0.72;
-  }
-
-  .sheet-block-line {
-    fill: var(--text-muted);
-    opacity: 0.35;
-  }
-
-  .sheet-block-date {
-    fill: var(--accent);
-    opacity: 0.55;
-  }
-
-  .sheet-col-guide {
-    fill: transparent;
-    stroke: var(--border-strong);
-    stroke-dasharray: 3 3;
-    stroke-width: 1;
-  }
-
-  .specimen-clean-blocks,
-  .specimen-path-clean {
-    opacity: 1;
-    transition: opacity var(--duration-feedback) var(--ease-out-quint);
-  }
-
-  .specimen-broken-blocks,
-  .specimen-path-broken {
-    opacity: 0;
-    transition: opacity var(--duration-feedback) var(--ease-out-quint);
-  }
-
-  .specimen-frame.is-broken .specimen-clean-blocks,
-  .specimen-frame.is-broken .specimen-path-clean {
-    opacity: 0;
-  }
-
-  .specimen-frame.is-broken .specimen-broken-blocks,
-  .specimen-frame.is-broken .specimen-path-broken {
-    opacity: 1;
-  }
-
-  .specimen-path-clean {
-    fill: none;
-    stroke: var(--accent);
-    stroke-width: 1.5;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-    stroke-dasharray: 3 4;
-    opacity: 0.75;
-  }
-
-  .specimen-jump-path {
-    fill: none;
-    stroke: var(--fail);
-    stroke-width: 1.6;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-    stroke-dasharray: 4 3;
-  }
-
-  .specimen-jump-dot {
-    fill: var(--fail);
-  }
-
-  @keyframes scanSweep {
-    0% {
-      transform: translateY(10px);
-      opacity: 0.25;
-    }
-    15%,
-    85% {
-      opacity: 0.95;
-    }
-    100% {
-      transform: translateY(232px);
-      opacity: 0.25;
-    }
-  }
-
-  .specimen-scan-beam {
-    animation: scanSweep 3.4s var(--ease-out-quint) infinite alternate;
-  }
-
-  .scan-trail {
-    fill: var(--accent);
-    opacity: 0.08;
-  }
-
-  .scan-line {
-    fill: var(--accent);
-    opacity: 0.55;
-  }
-
-  .specimen-frame.is-broken .scan-trail,
-  .specimen-frame.is-broken .scan-line {
-    fill: var(--fail);
-  }
-
-  .specimen-hub-svg {
-    display: block;
-    width: 56px;
-    height: auto;
-  }
-
-  .hub-track {
-    fill: none;
-    stroke: var(--border-strong);
-    stroke-width: 1.25;
-  }
-
-  @keyframes pulseFlow {
-    from {
-      stroke-dashoffset: 58;
-    }
-    to {
-      stroke-dashoffset: 0;
-    }
-  }
-
-  .hub-pulse {
-    fill: none;
-    stroke: var(--accent);
-    stroke-width: 1.75;
-    stroke-linecap: round;
-    stroke-dasharray: 12 46;
-    animation: pulseFlow 2.6s linear infinite;
-  }
-
-  .hub-pulse-2 {
-    animation-delay: -0.9s;
-  }
-
-  .hub-pulse-3 {
-    animation-delay: -1.7s;
-  }
-
-  .specimen-frame.is-broken .hub-pulse {
-    stroke: var(--fail);
-  }
-
-  .hub-node {
-    fill: var(--accent);
-    transition: fill var(--duration-feedback) var(--ease-out-quint);
-  }
-
-  .specimen-frame.is-broken .hub-node {
-    fill: var(--fail);
-  }
-
-  .specimen-frame.is-paused .specimen-scan-beam,
-  .specimen-frame.is-paused .hub-pulse {
-    animation-play-state: paused;
-  }
-
-  .specimen-lanes {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-100);
-    min-width: 0;
-  }
-
-  .specimen-lane {
-    padding: var(--space-100);
-    border-radius: var(--radius-md);
+  .ats-guide-icon {
+    width: 32px;
+    height: 32px;
+    border-radius: var(--radius-sm);
     background: var(--bg-glass-strong);
     border: 1px solid var(--border);
     box-shadow: var(--glass-rim);
+    color: var(--accent);
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+
+  .ats-guide-copy {
     display: flex;
     flex-direction: column;
     gap: var(--space-25);
-    transition: border-color var(--duration-feedback) var(--ease-out-quint),
-      transform var(--duration-fast) var(--ease-out-quint);
+    min-width: 0;
   }
 
-  .specimen-lane:hover {
-    transform: translateY(-2px);
-    border-color: var(--border-strong);
+  .ats-guide-item-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--space-75);
   }
 
-  .specimen-lane-accent {
-    border-color: var(--accent-border);
-  }
-
-  .specimen-frame.is-broken .specimen-lane-accent {
-    border-color: var(--fail-border);
-  }
-
-  .lane-value {
-    color: var(--text-primary);
-  }
-
-  .specimen-footer {
+  .ats-guide-footer {
     display: flex;
     flex-wrap: wrap;
     justify-content: space-between;
     align-items: center;
     gap: var(--space-100);
+    padding-top: var(--space-100);
+    border-top: 1px solid var(--border);
   }
 
-  .specimen-status {
+  .ats-guide-note {
     display: inline-flex;
     align-items: center;
     gap: var(--space-75);
-    color: var(--text-secondary);
   }
 
-  .specimen-status-dot {
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    background: var(--pass);
-    flex-shrink: 0;
-    transition: background-color var(--duration-feedback) var(--ease-out-quint);
-  }
-
-  .specimen-frame.is-broken .specimen-status-dot {
-    background: var(--fail);
-  }
-
-  @media (max-width: 620px) {
-    .specimen-stage {
-      grid-template-columns: 1fr;
-      justify-items: center;
+  @media (max-width: 560px) {
+    .ats-guide-card {
+      padding: var(--space-200);
     }
 
-    .specimen-hub-svg {
-      display: none;
-    }
-
-    .specimen-lanes {
-      width: 100%;
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: var(--space-75);
-    }
-  }
-
-  @media (max-width: 440px) {
-    .specimen-lanes {
-      grid-template-columns: 1fr;
+    .ats-guide-item {
+      padding: var(--space-100);
     }
   }
 
@@ -2429,7 +2215,7 @@
     .btn:active:not(:disabled),
     .empty-pillar:hover,
     .stat-mini:hover,
-    .specimen-lane:hover,
+    .ats-guide-item:hover,
     .toggle-chip:hover:not(:disabled),
     .pillar-jump-btn:hover,
     .kw-chip.is-clickable:hover {
