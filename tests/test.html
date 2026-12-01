@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self'; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; connect-src 'self'; object-src 'none';"
+    />
+    <title>ATS Diagnostic Engine — Unit &amp; Integration Tests</title>
+    <style>
+      body {
+        font-family: system-ui, sans-serif;
+        max-width: 900px;
+        margin: 2rem auto;
+        padding: 0 1rem;
+        line-height: 1.5;
+        background: #0b111e;
+        color: #f1f5f9;
+      }
+      #test-summary {
+        padding: 0.9rem 1rem;
+        border-radius: 8px;
+        font-weight: 700;
+        margin-bottom: 1rem;
+        background: #1b2436;
+      }
+      #test-summary[data-status="pass"] {
+        background: rgba(16, 185, 129, 0.2);
+        color: #34d399;
+        border: 1px solid #34d399;
+      }
+      #test-summary[data-status="fail"] {
+        background: rgba(244, 63, 94, 0.2);
+        color: #fb7185;
+        border: 1px solid #fb7185;
+      }
+      ul {
+        list-style: none;
+        padding: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 0.45rem;
+      }
+      li {
+        padding: 0.5rem 0.75rem;
+        border-radius: 6px;
+        font-family: ui-monospace, Consolas, monospace;
+        font-size: 0.85rem;
+      }
+      .test-pass {
+        background: rgba(16, 185, 129, 0.12);
+        color: #6ee7b7;
+      }
+      .test-fail {
+        background: rgba(244, 63, 94, 0.18);
+        color: #fda4af;
+      }
+      a {
+        color: #6c8cff;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>ATS Diagnostic Unit &amp; Binary Integration Tests</h1>
+    <p><a href="../index.html">&larr; Back to Diagnostic App</a></p>
+    <div id="test-summary" role="status">Running tests...</div>
+    <ul id="test-results"></ul>
+    <script type="module" src="./engine.test.js"></script>
+  </body>
+</html>
