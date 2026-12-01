@@ -1,12 +1,18 @@
 // @ts-check
 
 import { findMatchedKeywordSpans } from '../engine/keywords.js';
+import { prefersReducedMotion } from '../ui/motion.js';
 
 /**
- * Side by side "ATS Raw View" Inspector:
- * Left pane = Extracted entities & parser telemetry.
- * Right pane = Exact raw extracted text stream with interactive highlights.
+ * Side-by-side "ATS Raw View" Inspector:
+ * Left pane = Extracted entities OR interactive Page Coordinate Reading-Order Map.
+ * Right pane = Exact raw extracted text stream with interactive highlights & jump stepping.
  */
+
+const SVG_NS = 'http://www.w3.org/2000/svg';
+
+/** @type {WeakMap<HTMLElement, AbortController>} */
+const inspectorListeners = new WeakMap();
 
 /**
  * Resolves overlapping highlight ranges cleanly so text slices never duplicate or collide.
@@ -55,35 +61,14 @@ function resolveNonOverlappingSpans(spans, maxLen) {
 }
 
 /**
- * Renders the Side by side Raw View Inspector.
- * @param {HTMLElement} container
+ * Renders the Entities summary view inside the left inspector pane.
+ * @param {HTMLElement} host
  * @param {import('../types.js').ParsedDocument} parsedDoc
  * @param {import('../types.js').DiagnosticReport} report
  */
-export function renderRawViewInspector(container, parsedDoc, report) {
-  container.textContent = '';
-
-  const split = document.createElement('div');
-  split.className = 'inspector-split';
-
-  // =========================================================================
-  // LEFT PANE: Structured Extraction Summary
-  // =========================================================================
-  const leftPane = document.createElement('div');
-  leftPane.className = 'inspector-pane';
-
-  const leftHeader = document.createElement('div');
-  leftHeader.className = 'pane-header';
-  const leftTitle = document.createElement('h3');
-  leftTitle.className = 'title-4';
-  leftTitle.textContent = 'Parser extraction summary';
-  const leftTag = document.createElement('span');
-  leftTag.className = 'caption-3 telemetry-tag';
-  leftTag.textContent = parsedDoc.fileType.toUpperCase();
-  leftHeader.append(leftTitle, leftTag);
-
-  const leftBody = document.createElement('div');
-  leftBody.className = 'pane-body-scroll';
+function renderEntitiesView(host, parsedDoc, report) {
+  host.textContent = '';
+  const e = report.entities;
 
   // 1. Contact Fields
   const contactBlock = document.createElement('div');
@@ -96,7 +81,6 @@ export function renderRawViewInspector(container, parsedDoc, report) {
   const contactList = document.createElement('div');
   contactList.className = 'entity-kv-list';
 
-  const e = report.entities;
   const contactRows = [
     ['Email', e.emails.join(', ') || 'Not detected in body'],
     ['Phone', e.phones.join(', ') || 'Not detected in body'],
@@ -246,14 +230,318 @@ export function renderRawViewInspector(container, parsedDoc, report) {
   }
   layoutBlock.append(layoutList);
 
-  leftBody.append(contactBlock, secBlock, dateBlock, skillsBlock, layoutBlock);
-  leftPane.append(leftHeader, leftBody);
+  host.append(contactBlock, secBlock, dateBlock, skillsBlock, layoutBlock);
+}
+
+/**
+ * Renders the interactive Page Coordinate Reading-Order Map (for PDF/sample geometry)
+ * or an OOXML structure blueprint (for DOCX documents).
+ * @param {HTMLElement} host
+ * @param {import('../types.js').ParsedDocument} parsedDoc
+ * @param {import('../types.js').DiagnosticReport} report
+ * @param {(startOffset: number, endOffset: number) => void} onSelectRange
+ */
+function renderPageMapView(host, parsedDoc, report, onSelectRange) {
+  host.textContent = '';
+
+  const pagesWithBoxes = (parsedDoc.pages || []).filter((p) => p.items && p.items.length > 0);
+
+  if (pagesWithBoxes.length === 0) {
+    const panel = document.createElement('div');
+    panel.className = 'pagemap-panel';
+
+    const title = document.createElement('div');
+    title.className = 'title-5 text-secondary';
+    title.textContent = 'OOXML document structure map';
+    panel.append(title);
+
+    if (parsedDoc.docxStats) {
+      const s = parsedDoc.docxStats;
+      const grid = document.createElement('div');
+      grid.className = 'ooxml-diagram';
+      const nodes = [
+        { label: 'Paragraphs', value: String(s.paragraphCount), tone: '' },
+        {
+          label: 'Layout tables',
+          value: `${s.tableCount} (${s.nestedTableCount} nested)`,
+          tone: s.tableCount > 0 ? 'is-warn' : '',
+        },
+        {
+          label: 'Table text share',
+          value: `${Math.round(s.tableTextRatio * 100)}%`,
+          tone: s.tableTextRatio > 0.35 ? 'is-fail' : s.tableTextRatio > 0.1 ? 'is-warn' : '',
+        },
+        {
+          label: 'Floating text boxes',
+          value: String(s.textBoxCount),
+          tone: s.textBoxCount > 0 ? 'is-fail' : '',
+        },
+        {
+          label: 'Multi-column sections',
+          value: String(s.multiColumnSections),
+          tone: s.multiColumnSections > 0 ? 'is-warn' : '',
+        },
+        {
+          label: 'Embedded images',
+          value: String(s.imageCount),
+          tone: s.imageCount > 2 ? 'is-warn' : '',
+        },
+      ];
+      for (const n of nodes) {
+        const card = document.createElement('div');
+        card.className = `ooxml-node ${n.tone}`.trim();
+        const k = document.createElement('span');
+        k.className = 'caption-5 text-muted';
+        k.textContent = n.label;
+        const v = document.createElement('span');
+        v.className = 'body-4 tabular mono';
+        v.textContent = n.value;
+        card.append(k, v);
+        grid.append(card);
+      }
+      panel.append(grid);
+    } else {
+      const note = document.createElement('p');
+      note.className = 'caption-2 text-muted';
+      note.textContent = 'No page bounding-box coordinates were extracted for this document.';
+      panel.append(note);
+    }
+
+    host.append(panel);
+    return;
+  }
+
+  let activePageIdx = 0;
+  const panel = document.createElement('div');
+  panel.className = 'pagemap-panel';
+
+  const controls = document.createElement('div');
+  controls.className = 'pagemap-controls';
+
+  const legend = document.createElement('div');
+  legend.className = 'pagemap-legend caption-5';
+  const legendItems = [
+    ['is-flow', 'Stream flow'],
+    ['is-jump', 'Column / backward jump'],
+    ['is-trap', 'Header / footer zone'],
+  ];
+  for (const [cls, label] of legendItems) {
+    const item = document.createElement('span');
+    item.className = 'legend-item';
+    const sw = document.createElement('span');
+    sw.className = `legend-swatch ${cls}`;
+    item.append(sw, document.createTextNode(label));
+    legend.append(item);
+  }
+  controls.append(legend);
+
+  if (pagesWithBoxes.length > 1) {
+    const pageSwitch = document.createElement('div');
+    pageSwitch.className = 'segmented-control';
+    pagesWithBoxes.forEach((p, idx) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'segmented-btn caption-5 tabular';
+      btn.textContent = `P${p.pageNumber}`;
+      btn.setAttribute('aria-pressed', String(idx === activePageIdx));
+      btn.addEventListener('click', () => {
+        activePageIdx = idx;
+        pageSwitch.querySelectorAll('button').forEach((b, bIdx) => {
+          b.setAttribute('aria-pressed', String(bIdx === idx));
+        });
+        drawPage(pagesWithBoxes[activePageIdx]);
+      });
+      pageSwitch.append(btn);
+    });
+    controls.append(pageSwitch);
+  }
+
+  const frame = document.createElement('div');
+  frame.className = 'pagemap-frame';
+
+  const readout = document.createElement('div');
+  readout.className = 'pagemap-readout caption-5 mono tabular';
+  readout.textContent = 'Click any text block to jump to its offset in the raw stream';
+
+  /**
+   * @param {import('../types.js').PageGeometry} page
+   */
+  function drawPage(page) {
+    frame.textContent = '';
+    const w = page.width || 612;
+    const h = page.height || 792;
+
+    const svg = document.createElementNS(SVG_NS, 'svg');
+    svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
+    svg.setAttribute('class', 'pagemap-svg');
+    svg.setAttribute('role', 'img');
+    svg.setAttribute('aria-label', `Coordinate reading-order blueprint for page ${page.pageNumber}`);
+
+    // Top and bottom 6.5% header/footer trap zones
+    const zoneH = h * 0.065;
+    const topZone = document.createElementNS(SVG_NS, 'rect');
+    topZone.setAttribute('x', '0');
+    topZone.setAttribute('y', '0');
+    topZone.setAttribute('width', String(w));
+    topZone.setAttribute('height', String(zoneH));
+    topZone.setAttribute('class', 'pagemap-zone');
+
+    const botZone = document.createElementNS(SVG_NS, 'rect');
+    botZone.setAttribute('x', '0');
+    botZone.setAttribute('y', String(h - zoneH));
+    botZone.setAttribute('width', String(w));
+    botZone.setAttribute('height', String(zoneH));
+    botZone.setAttribute('class', 'pagemap-zone');
+
+    svg.append(topZone, botZone);
+
+    const pageAnomalies = report.readingOrderAnomalies.filter((a) => a.page === page.pageNumber);
+
+    /** @param {import('../types.js').TextItemBox} box */
+    function isAnomalous(box) {
+      return pageAnomalies.some(
+        (a) => box.endOffset > a.startOffset && box.startOffset < a.endOffset
+      );
+    }
+
+    // Draw reading-order vectors between consecutive items
+    for (let i = 1; i < page.items.length; i += 1) {
+      const prev = page.items[i - 1];
+      const curr = page.items[i];
+      const x1 = prev.x + Math.max(4, prev.width) * 0.5;
+      const y1 = prev.y - (prev.height || 10) * 0.35;
+      const x2 = curr.x + Math.max(4, curr.width) * 0.5;
+      const y2 = curr.y - (curr.height || 10) * 0.35;
+
+      const line = document.createElementNS(SVG_NS, 'line');
+      line.setAttribute('x1', x1.toFixed(1));
+      line.setAttribute('y1', y1.toFixed(1));
+      line.setAttribute('x2', x2.toFixed(1));
+      line.setAttribute('y2', y2.toFixed(1));
+
+      const dx = Math.abs(curr.x - prev.x);
+      const dy = curr.y - prev.y;
+      const isJump = isAnomalous(curr) || dy < -10 || (Math.abs(dy) < 5 && dx > 120 && curr.x < prev.x);
+      line.setAttribute('class', isJump ? 'pagemap-jump-line' : 'pagemap-flow-line');
+      svg.append(line);
+    }
+
+    // Draw interactive bounding boxes for each TextItemBox
+    for (const box of page.items) {
+      const rect = document.createElementNS(SVG_NS, 'rect');
+      const boxH = Math.max(5, box.height || 10);
+      const boxW = Math.max(8, box.width || 18);
+      const boxY = Math.max(1, box.y - boxH * 0.82);
+
+      rect.setAttribute('x', box.x.toFixed(1));
+      rect.setAttribute('y', boxY.toFixed(1));
+      rect.setAttribute('width', boxW.toFixed(1));
+      rect.setAttribute('height', boxH.toFixed(1));
+      rect.setAttribute('rx', '1.5');
+      const flagged = isAnomalous(box);
+      rect.setAttribute('class', flagged ? 'pagemap-box is-anomaly' : 'pagemap-box');
+      rect.setAttribute('tabindex', '0');
+
+      const titleEl = document.createElementNS(SVG_NS, 'title');
+      titleEl.textContent = `#${box.streamIndex}: ${box.str}`;
+      rect.append(titleEl);
+
+      const activate = () => {
+        svg.querySelectorAll('.pagemap-box.is-selected').forEach((el) => el.classList.remove('is-selected'));
+        rect.classList.add('is-selected');
+        const snippet = box.str.length > 48 ? `${box.str.slice(0, 48)}…` : box.str;
+        readout.textContent = `#${box.streamIndex} (x:${Math.round(box.x)}, y:${Math.round(box.y)}) — "${snippet}"`;
+        onSelectRange(box.startOffset, box.endOffset);
+      };
+
+      rect.addEventListener('click', activate);
+      rect.addEventListener('keydown', (ev) => {
+        if (ev.key === 'Enter' || ev.key === ' ') {
+          ev.preventDefault();
+          activate();
+        }
+      });
+
+      svg.append(rect);
+    }
+
+    frame.append(svg);
+  }
+
+  drawPage(pagesWithBoxes[0]);
+  panel.append(controls, frame, readout);
+  host.append(panel);
+}
+
+/**
+ * Renders the Side-by-side Raw View Inspector.
+ * @param {HTMLElement} container
+ * @param {import('../types.js').ParsedDocument} parsedDoc
+ * @param {import('../types.js').DiagnosticReport} report
+ */
+export function renderRawViewInspector(container, parsedDoc, report) {
+  const prevController = inspectorListeners.get(container);
+  if (prevController) {
+    prevController.abort();
+  }
+  const ac = new AbortController();
+  inspectorListeners.set(container, ac);
+
+  container.textContent = '';
+
+  const split = document.createElement('div');
+  split.className = 'inspector-split';
+
+  // =========================================================================
+  // LEFT PANE: Structured Extraction Summary / Page Coordinate Map
+  // =========================================================================
+  const leftPane = document.createElement('div');
+  leftPane.className = 'inspector-pane glass-card';
+
+  const leftHeader = document.createElement('div');
+  leftHeader.className = 'pane-header';
+
+  const leftTitle = document.createElement('h3');
+  leftTitle.className = 'title-4';
+  leftTitle.textContent = 'Parser inspection';
+
+  const leftHeaderRight = document.createElement('div');
+  leftHeaderRight.className = 'pane-header-right';
+
+  const viewSwitch = document.createElement('div');
+  viewSwitch.className = 'segmented-control';
+  viewSwitch.setAttribute('role', 'group');
+  viewSwitch.setAttribute('aria-label', 'Inspection mode');
+
+  const entitiesBtn = document.createElement('button');
+  entitiesBtn.type = 'button';
+  entitiesBtn.className = 'segmented-btn caption-5';
+  entitiesBtn.textContent = 'Entities';
+  entitiesBtn.setAttribute('aria-pressed', 'true');
+
+  const mapBtn = document.createElement('button');
+  mapBtn.type = 'button';
+  mapBtn.className = 'segmented-btn caption-5';
+  mapBtn.textContent = 'Page map';
+  mapBtn.setAttribute('aria-pressed', 'false');
+
+  viewSwitch.append(entitiesBtn, mapBtn);
+
+  const leftTag = document.createElement('span');
+  leftTag.className = 'caption-5 telemetry-tag';
+  leftTag.textContent = parsedDoc.fileType.toUpperCase();
+
+  leftHeaderRight.append(viewSwitch, leftTag);
+  leftHeader.append(leftTitle, leftHeaderRight);
+
+  const leftBody = document.createElement('div');
+  leftBody.className = 'pane-body-scroll';
 
   // =========================================================================
   // RIGHT PANE: Exact Raw Extracted Text Stream
   // =========================================================================
   const rightPane = document.createElement('div');
-  rightPane.className = 'inspector-pane';
+  rightPane.className = 'inspector-pane glass-card';
 
   const rightHeader = document.createElement('div');
   rightHeader.className = 'pane-header';
@@ -295,11 +583,12 @@ export function renderRawViewInspector(container, parsedDoc, report) {
     kwToggle.title = 'Paste a job description to highlight matched keywords';
   }
 
+  const totalIssues = report.readingOrderAnomalies.length + report.encodingAnomalies.length;
   const nextIssueBtn = document.createElement('button');
   nextIssueBtn.type = 'button';
-  nextIssueBtn.className = 'btn btn-ghost button-xsm';
-  nextIssueBtn.textContent = 'Next issue';
-  nextIssueBtn.disabled = report.readingOrderAnomalies.length + report.encodingAnomalies.length === 0;
+  nextIssueBtn.className = 'btn btn-ghost button-xsm tabular';
+  nextIssueBtn.textContent = totalIssues > 0 ? `Next issue (0/${totalIssues})` : 'Next issue';
+  nextIssueBtn.disabled = totalIssues === 0;
 
   const copyBtn = document.createElement('button');
   copyBtn.type = 'button';
@@ -314,6 +603,8 @@ export function renderRawViewInspector(container, parsedDoc, report) {
   rawBox.id = 'raw-stream-output';
 
   let issueIndex = -1;
+  /** @type {{ startOffset: number, endOffset: number } | null} */
+  let focusedSlice = null;
 
   function renderRawStream() {
     rawBox.textContent = '';
@@ -364,9 +655,38 @@ export function renderRawViewInspector(container, parsedDoc, report) {
     const frag = document.createDocumentFragment();
     let pos = 0;
 
+    /** @type {HTMLElement | null} */
+    let sliceAnchor = null;
+
+    /**
+     * Appends plain text, wrapping `focusedSlice` if it falls inside [from, to).
+     * @param {number} from
+     * @param {number} to
+     */
+    function appendPlainRange(from, to) {
+      if (to <= from) return;
+      if (
+        focusedSlice &&
+        focusedSlice.endOffset > from &&
+        focusedSlice.startOffset < to
+      ) {
+        const fStart = Math.max(from, focusedSlice.startOffset);
+        const fEnd = Math.min(to, focusedSlice.endOffset);
+        if (fStart > from) frag.append(document.createTextNode(text.slice(from, fStart)));
+        const sel = document.createElement('mark');
+        sel.className = 'hl-active';
+        sel.textContent = text.slice(fStart, fEnd);
+        frag.append(sel);
+        sliceAnchor = sel;
+        if (fEnd < to) frag.append(document.createTextNode(text.slice(fEnd, to)));
+      } else {
+        frag.append(document.createTextNode(text.slice(from, to)));
+      }
+    }
+
     for (const span of sorted) {
       if (span.startOffset > pos) {
-        frag.append(document.createTextNode(text.slice(pos, span.startOffset)));
+        appendPlainRange(pos, span.startOffset);
       }
       const mark = document.createElement('mark');
       mark.className =
@@ -376,22 +696,61 @@ export function renderRawViewInspector(container, parsedDoc, report) {
             ? 'hl-jump'
             : 'hl-keyword';
       mark.title = span.tooltip;
+      if (span.kind === 'keyword') {
+        mark.dataset.kwLabel = span.tooltip.replace(/^Matched JD keyword:\s*/, '').toLowerCase();
+      }
       const slice = text.slice(span.startOffset, span.endOffset);
       mark.textContent = span.badge ? `${span.badge}` : slice;
       if (span.kind === 'encoding' || span.kind === 'jump') {
         mark.dataset.issue = 'true';
+      }
+      if (
+        focusedSlice &&
+        span.endOffset > focusedSlice.startOffset &&
+        span.startOffset < focusedSlice.endOffset
+      ) {
+        mark.classList.add('hl-active');
+        sliceAnchor = mark;
       }
       frag.append(mark);
       pos = span.endOffset;
     }
 
     if (pos < text.length) {
-      frag.append(document.createTextNode(text.slice(pos)));
+      appendPlainRange(pos, text.length);
     }
 
     rawBox.append(frag);
     issueIndex = -1;
+    if (totalIssues > 0) {
+      nextIssueBtn.textContent = `Next issue (0/${totalIssues})`;
+    }
+
+    if (sliceAnchor) {
+      sliceAnchor.scrollIntoView({
+        behavior: prefersReducedMotion() ? 'auto' : 'smooth',
+        block: 'center',
+      });
+    }
   }
+
+  /** @param {number} startOffset @param {number} endOffset */
+  function focusTextRange(startOffset, endOffset) {
+    focusedSlice = { startOffset, endOffset };
+    renderRawStream();
+  }
+
+  entitiesBtn.addEventListener('click', () => {
+    entitiesBtn.setAttribute('aria-pressed', 'true');
+    mapBtn.setAttribute('aria-pressed', 'false');
+    renderEntitiesView(leftBody, parsedDoc, report);
+  });
+
+  mapBtn.addEventListener('click', () => {
+    entitiesBtn.setAttribute('aria-pressed', 'false');
+    mapBtn.setAttribute('aria-pressed', 'true');
+    renderPageMapView(leftBody, parsedDoc, report, focusTextRange);
+  });
 
   jumpToggle.addEventListener('click', () => {
     showJumps = !showJumps;
@@ -414,11 +773,15 @@ export function renderRawViewInspector(container, parsedDoc, report) {
   nextIssueBtn.addEventListener('click', () => {
     const issueMarks = rawBox.querySelectorAll('mark[data-issue="true"]');
     if (issueMarks.length === 0) return;
-    issueMarks.forEach((m) => m.classList.remove('hl-active'));
+    rawBox.querySelectorAll('.hl-active').forEach((m) => m.classList.remove('hl-active'));
     issueIndex = (issueIndex + 1) % issueMarks.length;
     const target = issueMarks[issueIndex];
     target.classList.add('hl-active');
-    target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    nextIssueBtn.textContent = `Next issue (${issueIndex + 1}/${issueMarks.length})`;
+    target.scrollIntoView({
+      behavior: prefersReducedMotion() ? 'auto' : 'smooth',
+      block: 'center',
+    });
   });
 
   copyBtn.addEventListener('click', async () => {
@@ -432,6 +795,39 @@ export function renderRawViewInspector(container, parsedDoc, report) {
       copyBtn.textContent = 'Copy failed';
     }
   });
+
+  window.addEventListener(
+    'ats:focus-keyword',
+    (ev) => {
+      const detail = /** @type {CustomEvent<{ label?: string, matchedAs?: string[] }>} */ (ev).detail;
+      if (!detail || !report.keywordAnalysis.jdProvided) return;
+      if (!showKeywords) {
+        showKeywords = true;
+        kwToggle.setAttribute('aria-pressed', 'true');
+        focusedSlice = null;
+        renderRawStream();
+      }
+      const targetLabel = (detail.label || '').toLowerCase();
+      const kwMarks = /** @type {NodeListOf<HTMLElement>} */ (rawBox.querySelectorAll('mark.hl-keyword'));
+      rawBox.querySelectorAll('.hl-active').forEach((m) => m.classList.remove('hl-active'));
+      const match = Array.from(kwMarks).find((m) => (m.dataset.kwLabel || '') === targetLabel);
+      if (match) {
+        match.classList.add('hl-active');
+        rightPane.scrollIntoView({
+          behavior: prefersReducedMotion() ? 'auto' : 'smooth',
+          block: 'nearest',
+        });
+        match.scrollIntoView({
+          behavior: prefersReducedMotion() ? 'auto' : 'smooth',
+          block: 'center',
+        });
+      }
+    },
+    { signal: ac.signal }
+  );
+
+  renderEntitiesView(leftBody, parsedDoc, report);
+  leftPane.append(leftHeader, leftBody);
 
   renderRawStream();
   rightPane.append(rightHeader, rawBox);

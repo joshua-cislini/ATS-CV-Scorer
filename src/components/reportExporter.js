@@ -5,6 +5,38 @@
  * Zero network calls.
  */
 
+const SVG_NS = 'http://www.w3.org/2000/svg';
+
+/**
+ * Creates a 16px download SVG icon (1.5 stroke).
+ * @returns {SVGElement}
+ */
+function createDownloadIcon() {
+  const svg = document.createElementNS(SVG_NS, 'svg');
+  svg.setAttribute('viewBox', '0 0 24 24');
+  svg.setAttribute('width', '15');
+  svg.setAttribute('height', '15');
+  svg.setAttribute('fill', 'none');
+  svg.setAttribute('stroke', 'currentColor');
+  svg.setAttribute('stroke-width', '1.5');
+  svg.setAttribute('stroke-linecap', 'round');
+  svg.setAttribute('stroke-linejoin', 'round');
+  svg.setAttribute('aria-hidden', 'true');
+
+  const path = document.createElementNS(SVG_NS, 'path');
+  path.setAttribute('d', 'M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4');
+  const poly = document.createElementNS(SVG_NS, 'polyline');
+  poly.setAttribute('points', '7 10 12 15 17 10');
+  const line = document.createElementNS(SVG_NS, 'line');
+  line.setAttribute('x1', '12');
+  line.setAttribute('y1', '15');
+  line.setAttribute('x2', '12');
+  line.setAttribute('y2', '3');
+
+  svg.append(path, poly, line);
+  return svg;
+}
+
 /**
  * Triggers a local file download in the browser.
  * @param {string} filename
@@ -102,30 +134,50 @@ export function renderReportExporter(container, report) {
 
   const baseName = (report.fileName || 'resume').replace(/\.[^.]+$/, '').replace(/[^a-zA-Z0-9_-]+/g, '_');
 
+  /**
+   * @param {HTMLButtonElement} btn
+   * @param {string} defaultText
+   * @param {string} feedbackText
+   */
+  function flashExportState(btn, defaultText, feedbackText) {
+    const labelSpan = btn.querySelector('span');
+    if (!labelSpan) return;
+    labelSpan.textContent = feedbackText;
+    window.setTimeout(() => {
+      labelSpan.textContent = defaultText;
+    }, 1500);
+  }
+
   const jsonBtn = document.createElement('button');
   jsonBtn.type = 'button';
   jsonBtn.id = 'export-json-btn';
-  jsonBtn.className = 'btn button-sm';
-  jsonBtn.textContent = 'Download .json';
+  jsonBtn.className = 'btn btn-glass button-sm';
+  const jsonLabel = document.createElement('span');
+  jsonLabel.textContent = 'Download .json';
+  jsonBtn.append(createDownloadIcon(), jsonLabel);
   jsonBtn.addEventListener('click', () => {
     downloadLocalBlob(
       `ats-diagnostic-${baseName}.json`,
       JSON.stringify(report, null, 2),
       'application/json;charset=utf-8'
     );
+    flashExportState(jsonBtn, 'Download .json', 'Saved .json');
   });
 
   const txtBtn = document.createElement('button');
   txtBtn.type = 'button';
   txtBtn.id = 'export-txt-btn';
-  txtBtn.className = 'btn button-sm';
-  txtBtn.textContent = 'Download .txt';
+  txtBtn.className = 'btn btn-glass button-sm';
+  const txtLabel = document.createElement('span');
+  txtLabel.textContent = 'Download .txt';
+  txtBtn.append(createDownloadIcon(), txtLabel);
   txtBtn.addEventListener('click', () => {
     downloadLocalBlob(
       `ats-diagnostic-${baseName}.txt`,
       formatReportAsText(report),
       'text/plain;charset=utf-8'
     );
+    flashExportState(txtBtn, 'Download .txt', 'Saved .txt');
   });
 
   row.append(jsonBtn, txtBtn);

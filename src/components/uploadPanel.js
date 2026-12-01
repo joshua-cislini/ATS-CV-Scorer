@@ -1,14 +1,14 @@
 // @ts-check
 
 /**
- * Input panel: drag and drop PDF/DOCX uploader, built in sample loaders,
+ * Input panel: drag and drop PDF/DOCX uploader, built-in sample loaders,
  * and optional Job Description textarea with live debounced updates.
  */
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 
 /**
- * Creates a 16px upload icon.
+ * Creates an 18px upload line icon (1.5 stroke).
  * @returns {SVGElement}
  */
 function createUploadIcon() {
@@ -21,7 +21,6 @@ function createUploadIcon() {
   svg.setAttribute('stroke-width', '1.5');
   svg.setAttribute('stroke-linecap', 'round');
   svg.setAttribute('stroke-linejoin', 'round');
-  svg.setAttribute('class', 'dropzone-icon');
   svg.setAttribute('aria-hidden', 'true');
 
   const path = document.createElementNS(SVG_NS, 'path');
@@ -63,15 +62,21 @@ export function createUploadPanel(container, callbacks) {
   container.textContent = '';
 
   const card = document.createElement('div');
-  card.className = 'card input-grid';
+  card.className = 'glass-card glass-interactive input-grid';
 
   // Left Column: File Upload + Sample Loaders
   const leftCol = document.createElement('div');
   leftCol.className = 'input-col';
 
+  const leftTitleRow = document.createElement('div');
+  leftTitleRow.className = 'step-heading-row';
+  const leftStep = document.createElement('span');
+  leftStep.className = 'step-index-chip caption-3';
+  leftStep.textContent = '01';
   const leftTitle = document.createElement('h2');
   leftTitle.className = 'title-3';
-  leftTitle.textContent = '1. Upload your resume (.pdf or .docx)';
+  leftTitle.textContent = 'Resume file (.pdf or .docx)';
+  leftTitleRow.append(leftStep, leftTitle);
 
   const leftHint = document.createElement('p');
   leftHint.className = 'caption-2 text-muted';
@@ -79,6 +84,7 @@ export function createUploadPanel(container, callbacks) {
 
   const dropzone = document.createElement('div');
   dropzone.className = 'dropzone';
+  dropzone.id = 'resume-dropzone';
   dropzone.setAttribute('role', 'button');
   dropzone.setAttribute('tabindex', '0');
   dropzone.setAttribute('aria-label', 'Upload resume PDF or DOCX file. Click or drag and drop.');
@@ -89,6 +95,10 @@ export function createUploadPanel(container, callbacks) {
   fileInput.className = 'sr-only-input';
   fileInput.id = 'cv-file-input';
 
+  const dzIconBox = document.createElement('div');
+  dzIconBox.className = 'dropzone-icon-box';
+  dzIconBox.append(createUploadIcon());
+
   const dzTitle = document.createElement('div');
   dzTitle.className = 'body-4';
   dzTitle.textContent = 'Drop a .pdf or .docx file, or click to browse';
@@ -97,7 +107,17 @@ export function createUploadPanel(container, callbacks) {
   dzSub.className = 'caption-5 text-muted';
   dzSub.textContent = 'Checks text layer, coordinate reading order, tables, headers, and encoding';
 
-  dropzone.append(createUploadIcon(), dzTitle, dzSub, fileInput);
+  const fmtRow = document.createElement('div');
+  fmtRow.className = 'format-badge-row';
+  const pdfTag = document.createElement('span');
+  pdfTag.className = 'telemetry-tag caption-5';
+  pdfTag.textContent = '.PDF';
+  const docxTag = document.createElement('span');
+  docxTag.className = 'telemetry-tag caption-5';
+  docxTag.textContent = '.DOCX';
+  fmtRow.append(pdfTag, docxTag);
+
+  dropzone.append(dzIconBox, dzTitle, dzSub, fmtRow, fileInput);
 
   const btnRow = document.createElement('div');
   btnRow.className = 'btn-row';
@@ -111,7 +131,7 @@ export function createUploadPanel(container, callbacks) {
   const brokenSampleBtn = document.createElement('button');
   brokenSampleBtn.type = 'button';
   brokenSampleBtn.id = 'load-broken-sample-btn';
-  brokenSampleBtn.className = 'btn button-sm';
+  brokenSampleBtn.className = 'btn btn-glass button-sm';
   brokenSampleBtn.textContent = 'Load broken layout sample';
 
   btnRow.append(sampleBtn, brokenSampleBtn);
@@ -119,7 +139,7 @@ export function createUploadPanel(container, callbacks) {
   const statusHost = document.createElement('div');
   statusHost.id = 'upload-status-host';
 
-  leftCol.append(leftTitle, leftHint, dropzone, btnRow, statusHost);
+  leftCol.append(leftTitleRow, leftHint, dropzone, btnRow, statusHost);
 
   // Right Column: Optional Job Description
   const rightCol = document.createElement('div');
@@ -128,17 +148,23 @@ export function createUploadPanel(container, callbacks) {
   const jdHeader = document.createElement('div');
   jdHeader.className = 'jd-header';
 
+  const rightTitleRow = document.createElement('div');
+  rightTitleRow.className = 'step-heading-row';
+  const rightStep = document.createElement('span');
+  rightStep.className = 'step-index-chip caption-3';
+  rightStep.textContent = '02';
   const rightTitle = document.createElement('label');
   rightTitle.className = 'title-3';
   rightTitle.setAttribute('for', 'jd-textarea');
-  rightTitle.textContent = '2. Target job description (optional)';
+  rightTitle.textContent = 'Target job description (optional)';
+  rightTitleRow.append(rightStep, rightTitle);
 
   const jdCount = document.createElement('span');
-  jdCount.className = 'caption-4 text-muted tabular mono';
+  jdCount.className = 'caption-4 telemetry-tag';
   jdCount.id = 'jd-word-count';
   jdCount.textContent = '0 words';
 
-  jdHeader.append(rightTitle, jdCount);
+  jdHeader.append(rightTitleRow, jdCount);
 
   const rightHint = document.createElement('p');
   rightHint.className = 'caption-2 text-muted';
@@ -299,10 +325,22 @@ export function createUploadPanel(container, callbacks) {
     updateWordCount();
   }
 
+  /**
+   * Highlights the dropzone briefly to draw focus.
+   */
+  function pulseFocus() {
+    dropzone.classList.add('is-highlighted');
+    dropzone.focus({ preventScroll: true });
+    window.setTimeout(() => {
+      dropzone.classList.remove('is-highlighted');
+    }, 900);
+  }
+
   return {
     showError,
     showLoadedDoc,
     showLoading,
     setJdText,
+    pulseFocus,
   };
 }

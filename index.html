@@ -1,34 +1,37 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-type="software">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="page-type" content="software" />
+    <meta name="site-kind" content="software" />
     <meta
       http-equiv="Content-Security-Policy"
       content="default-src 'self'; script-src 'self'; worker-src 'self' blob:; style-src 'self'; connect-src 'none'; img-src 'self' data: blob:; font-src 'self'; object-src 'none'; base-uri 'self';"
     />
-    <title>ATS Parseability Diagnostic · Local Resume Inspector</title>
+    <title>ATS Document Scorer · Local Parseability &amp; Alignment Diagnostic</title>
     <meta
       name="description"
       content="Inspect PDF and DOCX resumes locally in your browser for ATS text extractability, reading order, entity parsing, and job keyword alignment."
     />
-    <meta name="theme-color" content="#181818" />
-    <meta property="og:title" content="ATS Parseability Diagnostic" />
+    <meta name="theme-color" content="#f2f2ee" />
+    <meta property="og:title" content="ATS Document Scorer" />
     <meta
       property="og:description"
-      content="100% client side resume parser and job description alignment diagnostic."
+      content="100% client-side resume parser and job description alignment diagnostic."
     />
     <meta property="og:type" content="website" />
     <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
     <link rel="stylesheet" href="./styles.css" />
   </head>
   <body>
+    <div class="ambient-canvas" aria-hidden="true"></div>
     <a class="skip-link button-sm" href="#main-content">Skip to main content</a>
 
     <div class="site-header-wrap">
-      <header class="container site-header">
+      <header class="container site-header glass-surface">
         <div class="header-inner">
-          <div class="brand-group">
+          <a href="./" class="brand-group">
             <div class="brand-mark" aria-hidden="true">
               <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
@@ -38,24 +41,35 @@
               </svg>
             </div>
             <div>
-              <div class="title-4">ATS Parseability Diagnostic</div>
-              <div class="caption-5 text-muted">Local PDF and DOCX parser</div>
+              <div class="title-4">ATS Document Scorer</div>
+              <div class="caption-5 text-muted">Local PDF &amp; DOCX inspector</div>
             </div>
-          </div>
+          </a>
+
+          <nav class="header-nav" aria-label="Primary sections">
+            <a href="#input-section" class="nav-link caption-4">Workspace</a>
+            <a href="#empty-state-section" id="nav-rubric-link" class="nav-link caption-4">Rubric</a>
+            <a href="./tests/test.html" class="nav-link caption-4">Test suite</a>
+          </nav>
 
           <div class="header-actions">
-            <div class="local-status caption-4" role="status" aria-label="100% Local Processing — Your files never leave your browser">
+            <div class="local-status caption-4" role="status" aria-label="100% Local Processing — Zero network uploads">
               <span class="status-dot" aria-hidden="true"></span>
-              <span>Local processing only</span>
+              <span class="tabular">Local · 0 KB sent</span>
             </div>
 
             <button
               type="button"
               id="theme-toggle"
-              class="btn btn-ghost button-sm"
+              class="btn btn-glass button-sm"
               aria-pressed="false"
               aria-label="Toggle color theme"
             >
+              <span id="theme-toggle-icon" class="btn-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+                </svg>
+              </span>
               <span id="theme-toggle-label">Dark mode</span>
             </button>
           </div>
@@ -64,74 +78,309 @@
     </div>
 
     <main id="main-content" class="container main-content">
-      <section class="intro-hero" aria-labelledby="hero-heading">
-        <h1 id="hero-heading" class="heading-4">Check how an ATS reads your resume</h1>
-        <p class="body-3 text-secondary">
-          Upload a PDF or DOCX file to inspect raw text extraction, column reading order, contact traps, and keyword coverage entirely inside your browser. Your files never leave this device.
-        </p>
+      <section class="intro-hero" aria-labelledby="hero-heading" data-enter>
+        <div class="hero-copy">
+          <div class="hero-eyebrow caption-4" data-enter-item>
+            <span class="eyebrow-dot" aria-hidden="true"></span>
+            <span>Client-side PDF &amp; DOCX engine</span>
+          </div>
+
+          <h1 id="hero-heading" class="heading-hero" data-enter-item>
+            See how an ATS reads your resume
+          </h1>
+
+          <p class="body-lead text-secondary" data-enter-item>
+            Inspect raw text extraction, coordinate reading order, header traps, and keyword coverage entirely inside your browser. Your files never leave this device.
+          </p>
+
+          <div class="hero-actions" data-enter-item>
+            <button type="button" id="hero-upload-cta" class="btn btn-primary button-md">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                <polyline points="17 8 12 3 7 8" />
+                <line x1="12" y1="3" x2="12" y2="15" />
+              </svg>
+              <span>Upload resume</span>
+            </button>
+            <button type="button" id="hero-sample-cta" class="btn btn-glass button-md">
+              <span>Inspect sample report</span>
+            </button>
+          </div>
+
+          <dl class="hero-facts" data-enter-item>
+            <div class="hero-fact-item">
+              <dt class="caption-5 text-muted">Rubric</dt>
+              <dd class="caption-3 tabular mono">100 pts deterministic</dd>
+            </div>
+            <div class="hero-fact-item">
+              <dt class="caption-5 text-muted">Network egress</dt>
+              <dd class="caption-3 tabular mono">0 bytes (CSP locked)</dd>
+            </div>
+            <div class="hero-fact-item">
+              <dt class="caption-5 text-muted">Parsers</dt>
+              <dd class="caption-3 tabular mono">pdfjs + native OOXML</dd>
+            </div>
+          </dl>
+        </div>
+
+        <div class="hero-visual" data-enter-item>
+          <div id="hero-specimen" class="glass-card glass-interactive specimen-frame">
+            <div class="specimen-toolbar">
+              <div class="segmented-control" role="group" aria-label="Specimen layout mode">
+                <button
+                  type="button"
+                  class="segmented-btn caption-4"
+                  data-specimen-mode="clean"
+                  aria-pressed="true"
+                >
+                  Clean layout
+                </button>
+                <button
+                  type="button"
+                  class="segmented-btn caption-4"
+                  data-specimen-mode="broken"
+                  aria-pressed="false"
+                >
+                  2-column trap
+                </button>
+              </div>
+              <button
+                type="button"
+                id="hero-specimen-pause"
+                class="btn btn-ghost button-xsm"
+                aria-pressed="false"
+                aria-label="Pause optical scan animation"
+              >
+                Pause
+              </button>
+            </div>
+
+            <div class="specimen-stage">
+              <div class="specimen-sheet-wrap" aria-hidden="true">
+                <svg class="specimen-sheet-svg" viewBox="0 0 216 256" width="216" height="256">
+                  <rect class="sheet-paper" x="2" y="2" width="212" height="252" rx="8" />
+                  <!-- Header contact zone -->
+                  <rect class="sheet-header-zone" x="12" y="10" width="192" height="24" rx="4" />
+                  <rect class="sheet-block-title" x="20" y="18" width="92" height="7" rx="2" />
+                  <rect class="sheet-block-meta" x="20" y="29" width="136" height="4" rx="2" />
+
+                  <!-- Clean single-column geometry -->
+                  <g class="specimen-clean-blocks">
+                    <rect class="sheet-block-heading" x="20" y="48" width="54" height="5" rx="2" />
+                    <rect class="sheet-block-line" x="20" y="59" width="132" height="4" rx="2" />
+                    <rect class="sheet-block-date" x="164" y="59" width="32" height="4" rx="2" />
+                    <rect class="sheet-block-line" x="20" y="69" width="174" height="4" rx="2" />
+                    <rect class="sheet-block-line" x="20" y="79" width="152" height="4" rx="2" />
+
+                    <rect class="sheet-block-heading" x="20" y="99" width="66" height="5" rx="2" />
+                    <rect class="sheet-block-line" x="20" y="110" width="126" height="4" rx="2" />
+                    <rect class="sheet-block-date" x="164" y="110" width="32" height="4" rx="2" />
+                    <rect class="sheet-block-line" x="20" y="120" width="170" height="4" rx="2" />
+                    <rect class="sheet-block-line" x="20" y="130" width="158" height="4" rx="2" />
+                    <rect class="sheet-block-line" x="20" y="140" width="144" height="4" rx="2" />
+
+                    <rect class="sheet-block-heading" x="20" y="160" width="48" height="5" rx="2" />
+                    <rect class="sheet-block-line" x="20" y="171" width="166" height="4" rx="2" />
+                    <rect class="sheet-block-line" x="20" y="181" width="138" height="4" rx="2" />
+
+                    <rect class="sheet-block-heading" x="20" y="201" width="58" height="5" rx="2" />
+                    <rect class="sheet-block-line" x="20" y="212" width="150" height="4" rx="2" />
+                    <rect class="sheet-block-line" x="20" y="222" width="120" height="4" rx="2" />
+                  </g>
+
+                  <!-- Broken 2-column geometry -->
+                  <g class="specimen-broken-blocks">
+                    <rect class="sheet-col-guide" x="18" y="44" width="68" height="196" rx="4" />
+                    <rect class="sheet-col-guide" x="94" y="44" width="104" height="196" rx="4" />
+
+                    <rect class="sheet-block-heading" x="24" y="52" width="42" height="5" rx="2" />
+                    <rect class="sheet-block-line" x="24" y="64" width="54" height="4" rx="2" />
+                    <rect class="sheet-block-line" x="24" y="74" width="46" height="4" rx="2" />
+                    <rect class="sheet-block-line" x="24" y="90" width="52" height="4" rx="2" />
+                    <rect class="sheet-block-line" x="24" y="100" width="40" height="4" rx="2" />
+                    <rect class="sheet-block-line" x="24" y="120" width="50" height="4" rx="2" />
+                    <rect class="sheet-block-line" x="24" y="138" width="44" height="4" rx="2" />
+
+                    <rect class="sheet-block-heading" x="102" y="52" width="58" height="5" rx="2" />
+                    <rect class="sheet-block-line" x="102" y="64" width="88" height="4" rx="2" />
+                    <rect class="sheet-block-line" x="102" y="74" width="80" height="4" rx="2" />
+                    <rect class="sheet-block-line" x="102" y="90" width="86" height="4" rx="2" />
+                    <rect class="sheet-block-line" x="102" y="100" width="74" height="4" rx="2" />
+                    <rect class="sheet-block-line" x="102" y="120" width="88" height="4" rx="2" />
+                    <rect class="sheet-block-line" x="102" y="138" width="76" height="4" rx="2" />
+                    <rect class="sheet-block-line" x="102" y="162" width="84" height="4" rx="2" />
+                    <rect class="sheet-block-line" x="102" y="182" width="70" height="4" rx="2" />
+                  </g>
+
+                  <!-- Reading order flow paths -->
+                  <path
+                    class="specimen-path-clean"
+                    d="M 24 22 L 154 22 L 24 61 L 190 61 L 24 112 L 190 112 L 24 173 L 180 173 L 24 214 L 160 214"
+                  />
+                  <g class="specimen-path-broken">
+                    <path
+                      class="specimen-jump-path"
+                      d="M 28 66 L 178 66 L 28 76 L 176 76 L 28 92 L 178 92 L 28 122 L 176 122"
+                    />
+                    <circle class="specimen-jump-dot" cx="102" cy="66" r="3.5" />
+                    <circle class="specimen-jump-dot" cx="102" cy="76" r="3.5" />
+                    <circle class="specimen-jump-dot" cx="102" cy="92" r="3.5" />
+                    <circle class="specimen-jump-dot" cx="102" cy="122" r="3.5" />
+                  </g>
+
+                  <!-- Optical scan beam -->
+                  <g class="specimen-scan-beam">
+                    <rect class="scan-trail" x="6" y="0" width="204" height="14" rx="2" />
+                    <rect class="scan-line" x="6" y="12" width="204" height="2" rx="1" />
+                  </g>
+                </svg>
+              </div>
+
+              <svg class="specimen-hub-svg" viewBox="0 0 56 184" width="56" height="184" aria-hidden="true">
+                <path class="hub-track" d="M 2 92 C 24 92, 24 30, 54 30" />
+                <path class="hub-track" d="M 2 92 L 54 92" />
+                <path class="hub-track" d="M 2 92 C 24 92, 24 154, 54 154" />
+                <path class="hub-pulse hub-pulse-1" d="M 2 92 C 24 92, 24 30, 54 30" />
+                <path class="hub-pulse hub-pulse-2" d="M 2 92 L 54 92" />
+                <path class="hub-pulse hub-pulse-3" d="M 2 92 C 24 92, 24 154, 54 154" />
+                <circle class="hub-node" cx="4" cy="92" r="3.5" />
+              </svg>
+
+              <div class="specimen-lanes">
+                <div class="specimen-lane">
+                  <div class="lane-meta caption-5 text-muted">Text layer</div>
+                  <div id="spec-lane-text" class="lane-value body-4 tabular mono">25 / 25</div>
+                </div>
+                <div class="specimen-lane">
+                  <div class="lane-meta caption-5 text-muted">Reading order</div>
+                  <div id="spec-lane-layout" class="lane-value body-4 tabular mono">30 / 30</div>
+                </div>
+                <div class="specimen-lane specimen-lane-accent">
+                  <div class="lane-meta caption-5 text-muted">Overall score</div>
+                  <div id="spec-lane-total" class="lane-value title-3 tabular mono">94 / 100</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="specimen-footer">
+              <div class="specimen-status">
+                <span class="specimen-status-dot" aria-hidden="true"></span>
+                <span id="spec-status-text" class="caption-4 tabular">Single-column flow · 0 reading-order jumps</span>
+              </div>
+              <button type="button" id="hero-specimen-load" class="link-inline-accent caption-4">
+                Open full diagnostic
+              </button>
+            </div>
+          </div>
+        </div>
       </section>
 
       <section id="input-section" aria-label="Document and job description input"></section>
 
-      <section id="empty-state-section" class="card empty-state-card" aria-labelledby="empty-state-heading">
-        <div class="section-title-stack">
-          <h2 id="empty-state-heading" class="heading-6">Four weighted diagnostic checks</h2>
-          <p class="body-6 text-secondary">
-            Load a sample resume above or drop your own file to generate a 100 point report and inspect the raw extracted text stream.
-          </p>
+      <section id="empty-state-section" class="glass-card glass-interactive empty-state-card" aria-labelledby="empty-state-heading">
+        <div class="empty-header-row">
+          <div class="section-title-stack">
+            <h2 id="empty-state-heading" class="heading-6">Four weighted diagnostic checks</h2>
+            <p class="body-6 text-secondary">
+              Load a sample resume above or drop your own file to generate a 100-point report and inspect the raw extracted text stream.
+            </p>
+          </div>
+          <span class="caption-4 telemetry-tag">100 pts total</span>
         </div>
+
+        <div class="rubric-weight-bar" role="presentation" aria-hidden="true">
+          <div class="weight-seg weight-seg-25" data-pillar="extractability" title="Extractability: 25 pts"></div>
+          <div class="weight-seg weight-seg-30" data-pillar="layout" title="Layout flow: 30 pts"></div>
+          <div class="weight-seg weight-seg-25" data-pillar="structure" title="Structure: 25 pts"></div>
+          <div class="weight-seg weight-seg-20" data-pillar="alignment" title="Job alignment: 20 pts"></div>
+        </div>
+
         <div class="empty-rubric-grid">
-          <div class="empty-pillar">
+          <div class="empty-pillar" data-pillar="extractability">
             <div class="empty-pillar-head">
-              <h3 class="title-4">Extractability</h3>
+              <div class="pillar-title-group">
+                <svg class="pillar-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polyline points="4 7 4 4 20 4 20 7" />
+                  <line x1="9" y1="20" x2="15" y2="20" />
+                  <line x1="12" y1="4" x2="12" y2="20" />
+                </svg>
+                <h3 class="title-4">Extractability</h3>
+              </div>
               <span class="caption-3 telemetry-tag">25 pts</span>
             </div>
             <p class="caption-2 text-secondary">
-              Flags scanned image pages, broken ligatures, and private use icon glyphs.
+              Flags scanned image pages, broken ligatures, and private-use icon glyphs
             </p>
           </div>
-          <div class="empty-pillar">
+
+          <div class="empty-pillar" data-pillar="layout">
             <div class="empty-pillar-head">
-              <h3 class="title-4">Layout flow</h3>
+              <div class="pillar-title-group">
+                <svg class="pillar-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="3" y="3" width="18" height="18" rx="2" />
+                  <line x1="9" y1="3" x2="9" y2="21" />
+                  <line x1="15" y1="9" x2="15" y2="21" />
+                </svg>
+                <h3 class="title-4">Layout flow</h3>
+              </div>
               <span class="caption-3 telemetry-tag">30 pts</span>
             </div>
             <p class="caption-2 text-secondary">
-              Detects interleaved columns, floating boxes, tables, and header contact traps.
+              Detects interleaved columns, floating boxes, tables, and header contact traps
             </p>
           </div>
-          <div class="empty-pillar">
+
+          <div class="empty-pillar" data-pillar="structure">
             <div class="empty-pillar-head">
-              <h3 class="title-4">Structure</h3>
+              <div class="pillar-title-group">
+                <svg class="pillar-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <line x1="8" y1="6" x2="21" y2="6" />
+                  <line x1="8" y1="12" x2="21" y2="12" />
+                  <line x1="8" y1="18" x2="21" y2="18" />
+                  <line x1="3" y1="6" x2="3.01" y2="6" />
+                  <line x1="3" y1="12" x2="3.01" y2="12" />
+                  <line x1="3" y1="18" x2="3.01" y2="18" />
+                </svg>
+                <h3 class="title-4">Structure</h3>
+              </div>
               <span class="caption-3 telemetry-tag">25 pts</span>
             </div>
             <p class="caption-2 text-secondary">
-              Verifies standard headings, plain text contact fields, and date chronology.
+              Verifies standard headings, plain-text contact fields, and date chronology
             </p>
           </div>
-          <div class="empty-pillar">
+
+          <div class="empty-pillar" data-pillar="alignment">
             <div class="empty-pillar-head">
-              <h3 class="title-4">Job alignment</h3>
+              <div class="pillar-title-group">
+                <svg class="pillar-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="12" cy="12" r="9" />
+                  <circle cx="12" cy="12" r="4" />
+                  <line x1="12" y1="3" x2="12" y2="8" />
+                </svg>
+                <h3 class="title-4">Job alignment</h3>
+              </div>
               <span class="caption-3 telemetry-tag">20 pts</span>
             </div>
             <p class="caption-2 text-secondary">
-              Matches normalized skills, tool aliases, action verbs, and quantified outcomes.
+              Matches normalized skills, tool aliases, action verbs, and quantified outcomes
             </p>
           </div>
         </div>
       </section>
 
       <section id="loading-skeleton" class="skeleton-shell is-hidden" aria-live="polite" aria-label="Parsing document">
-        <div class="skeleton-card">
+        <div class="skeleton-card glass-card">
           <div class="skeleton-bar skeleton-bar-lg"></div>
           <div class="skeleton-bar skeleton-bar-md"></div>
           <div class="skeleton-bar skeleton-bar-sm"></div>
         </div>
         <div class="subscores-grid">
-          <div class="skeleton-card">
+          <div class="skeleton-card glass-card">
             <div class="skeleton-bar skeleton-bar-md"></div>
             <div class="skeleton-bar skeleton-bar-sm"></div>
           </div>
-          <div class="skeleton-card">
+          <div class="skeleton-card glass-card">
             <div class="skeleton-bar skeleton-bar-md"></div>
             <div class="skeleton-bar skeleton-bar-sm"></div>
           </div>
@@ -140,19 +389,22 @@
 
       <section id="dashboard-section" class="dashboard-section dashboard-hidden" aria-label="Diagnostic results">
         <div class="dashboard-top-bar">
-          <div id="score-gauge-mount" class="gauge-panel"></div>
+          <div id="score-gauge-mount" class="gauge-panel glass-card glass-interactive"></div>
           <div class="dashboard-side-meta">
-            <div id="export-mount" class="export-panel"></div>
-            <div id="quick-highlights-mount" class="quick-highlights-panel"></div>
+            <div id="export-mount" class="export-panel glass-card glass-interactive"></div>
+            <div id="quick-highlights-mount" class="quick-highlights-panel glass-card glass-interactive"></div>
           </div>
         </div>
 
         <section class="subscores-section" aria-labelledby="subscores-heading">
           <div class="section-header-row">
-            <h2 id="subscores-heading" class="heading-6">Rubric breakdown (100 points)</h2>
+            <div class="section-title-stack">
+              <h2 id="subscores-heading" class="heading-6">Rubric breakdown (100 points)</h2>
+              <p class="caption-2 text-secondary">Expand any category to inspect deterministic checks and remediation steps</p>
+            </div>
             <div class="btn-row">
-              <button type="button" id="expand-all-btn" class="btn btn-ghost button-sm">Expand all</button>
-              <button type="button" id="collapse-all-btn" class="btn btn-ghost button-sm">Collapse all</button>
+              <button type="button" id="expand-all-btn" class="btn btn-glass button-sm">Expand all</button>
+              <button type="button" id="collapse-all-btn" class="btn btn-glass button-sm">Collapse all</button>
             </div>
           </div>
           <div id="subscores-mount" class="subscores-grid"></div>
@@ -161,9 +413,9 @@
         <section class="inspector-section" aria-labelledby="inspector-heading">
           <div class="section-header-row">
             <div class="section-title-stack">
-              <h2 id="inspector-heading" class="heading-6">Side by side ATS raw view</h2>
+              <h2 id="inspector-heading" class="heading-6">Side-by-side ATS raw view</h2>
               <p class="body-6 text-secondary">
-                Compare extracted fields against the exact raw text stream in parser reading order.
+                Compare extracted entities and visual page geometry against the exact raw text stream in parser reading order.
               </p>
             </div>
           </div>
@@ -172,20 +424,20 @@
       </section>
     </main>
 
-    <footer class="site-footer">
+    <footer class="site-footer glass-surface">
       <div class="container footer-inner caption-2">
-        <span>Zero external APIs · Zero network uploads · Runs offline in your browser</span>
+        <span>Zero external APIs · Zero network uploads · MIT License</span>
         <div class="footer-links">
-          <button type="button" id="open-privacy-btn" class="link-inline caption-2">Privacy and methodology</button>
-          <a href="./tests/test.html" class="link-inline caption-2">Built in test suite</a>
+          <button type="button" id="open-privacy-btn" class="link-inline caption-2">Privacy &amp; methodology</button>
+          <a href="./tests/test.html" class="link-inline caption-2">Built-in test suite</a>
         </div>
       </div>
     </footer>
 
-    <dialog id="privacy-dialog" class="privacy-dialog" aria-labelledby="privacy-dialog-title">
+    <dialog id="privacy-dialog" class="privacy-dialog glass-card" aria-labelledby="privacy-dialog-title">
       <div class="dialog-header">
-        <h2 id="privacy-dialog-title" class="heading-6">Privacy and methodology</h2>
-        <button type="button" id="close-privacy-btn" class="btn btn-ghost button-sm" aria-label="Close dialog">Close</button>
+        <h2 id="privacy-dialog-title" class="heading-6">Privacy &amp; methodology</h2>
+        <button type="button" id="close-privacy-btn" class="btn btn-glass button-sm" aria-label="Close dialog">Close</button>
       </div>
       <div class="dialog-body body-6">
         <p>

@@ -1,8 +1,10 @@
 // @ts-check
 
+import { enhanceAccordionDetails, prefersReducedMotion } from '../ui/motion.js';
+
 /**
- * Expandable Sub-Score Cards (<details>/<summary>) with itemized checks, fixes,
- * and Matched / Missing JD Keyword chip lists.
+ * Expandable Sub-Score Cards (<details>/<summary>) with smooth height animations,
+ * GPU-composited progress bars, itemized fixes, and interactive keyword focus chips.
  */
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
@@ -51,9 +53,13 @@ export function renderSubScoreCards(container, report) {
     info: 'Optional',
   };
 
-  for (const cat of report.categories) {
+  /** @type {Array<{ fill: HTMLElement, target: number, delay: number }>} */
+  const barTargets = [];
+
+  report.categories.forEach((cat, idx) => {
     const details = document.createElement('details');
-    details.className = 'subscore-card';
+    details.className = 'subscore-card glass-card glass-interactive';
+    details.dataset.categoryId = cat.id;
     if (cat.status === 'fail' || cat.status === 'warn' || cat.id === 'alignment') {
       details.open = true;
     }
@@ -89,8 +95,13 @@ export function renderSubScoreCards(container, report) {
     bar.className = 'progress-bar';
     const fill = document.createElement('div');
     fill.className = `progress-fill is-${cat.status}`;
-    const pct = cat.skipped ? 0 : Math.max(0, Math.min(100, (cat.score / cat.maxScore) * 100));
-    fill.style.width = `${pct}%`;
+    const ratio = cat.skipped ? 0 : Math.max(0, Math.min(1, cat.score / cat.maxScore));
+    if (prefersReducedMotion()) {
+      fill.style.setProperty('--pct', String(ratio));
+    } else {
+      fill.style.setProperty('--pct', '0');
+      barTargets.push({ fill, target: ratio, delay: idx * 55 });
+    }
     bar.append(fill);
 
     const desc = document.createElement('p');
@@ -166,7 +177,7 @@ export function renderSubScoreCards(container, report) {
 
       const matchedLabel = document.createElement('div');
       matchedLabel.className = 'caption-3 text-secondary';
-      matchedLabel.textContent = `Matched keywords (${report.keywordAnalysis.matched.length})`;
+      matchedLabel.textContent = `Matched keywords (${report.keywordAnalysis.matched.length}) — click to locate in raw stream`;
       kwBox.append(matchedLabel);
 
       const matchedChips = document.createElement('div');
@@ -178,10 +189,18 @@ export function renderSubScoreCards(container, report) {
         matchedChips.append(empty);
       } else {
         for (const m of report.keywordAnalysis.matched) {
-          const chip = document.createElement('span');
-          chip.className = 'kw-chip kw-chip-matched caption-4';
+          const chip = document.createElement('button');
+          chip.type = 'button';
+          chip.className = 'kw-chip kw-chip-matched is-clickable caption-4';
           chip.textContent = m.cvCount > 1 ? `${m.display} (${m.cvCount}x)` : m.display;
-          chip.title = `Matched in CV as: ${m.matchedAs.join(', ')}`;
+          chip.title = `Locate in raw stream (matched as: ${m.matchedAs.join(', ')})`;
+          chip.addEventListener('click', () => {
+            window.dispatchEvent(
+              new CustomEvent('ats:focus-keyword', {
+                detail: { label: m.display, matchedAs: m.matchedAs },
+              })
+            );
+          });
           matchedChips.append(chip);
         }
       }
@@ -212,6 +231,17 @@ export function renderSubScoreCards(container, report) {
     }
 
     details.append(summary, body);
+    enhanceAccordionDetails(details);
     container.append(details);
+  });
+
+  if (barTargets.length > 0) {
+    window.requestAnimationFrame(() => {
+      for (const item of barTargets) {
+        window.setTimeout(() => {
+          item.fill.style.setProperty('--pct', String(item.target));
+        }, item.delay);
+      }
+    });
   }
 }
