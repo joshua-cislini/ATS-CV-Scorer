@@ -29,7 +29,7 @@ A privacy-first, client-side web application that analyzes `.pdf` and `.docx` re
 ## Privacy & Architecture
 
 - **100% Local Processing:** All document parsing, coordinate inspection, entity extraction, keyword matching, and scoring run entirely inside your browser. No resume files, extracted text, or job descriptions are ever transmitted.
-- **Web Vitals & Privacy Notice:** The hosted site uses [Cronitor RUM](https://cronitor.io/real-user-monitoring) (`rum.cronitor.io`) solely for anonymous Core Web Vitals and page performance monitoring. It is the only external origin permitted by the strict `Content-Security-Policy` in [`index.html`](./index.html) (no ad trackers, no third-party fonts, no remote AI APIs).
+- **Web Vitals & Privacy Notice:** The hosted site uses [Cronitor RUM](https://cronitor.io/real-user-monitoring) (`rum.cronitor.io`) and Cloudflare Web Analytics (`static.cloudflareinsights.com` / `cloudflareinsights.com`) solely for anonymous Core Web Vitals and page performance monitoring. These are the only external origins permitted by the strict `Content-Security-Policy` in [`index.html`](./index.html) (no ad trackers, no third-party fonts, no remote AI APIs).
 - **Zero Build Step / Zero npm:** Built with native ES2022+ modules (`<script type="module">`), JSDoc type contracts ([`src/types.js`](./src/types.js)), native `DecompressionStream` and `DOMParser` DOCX/ZIP parsing ([`src/parsers/zipReader.js`](./src/parsers/zipReader.js), [`src/parsers/docxParser.js`](./src/parsers/docxParser.js)), vendored `pdfjs-dist` ([`vendor/pdfjs/`](./vendor/pdfjs/)), and vendored Geist & Geist Mono fonts ([`vendor/fonts/`](./vendor/fonts/)).
 
 ## Scoring Rubric (100 Points)
