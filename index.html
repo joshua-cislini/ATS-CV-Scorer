@@ -7,7 +7,7 @@
     <meta name="site-kind" content="software" />
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'self'; script-src 'self'; worker-src 'self' blob:; style-src 'self'; connect-src 'none'; img-src 'self' data: blob:; font-src 'self'; object-src 'none'; base-uri 'self';"
+      content="default-src 'self'; script-src 'self' https://rum.cronitor.io 'sha256-FNOesm7NLx+0+sqgz46ghBRG0uYmecsDCbDxGmt9Jl4='; worker-src 'self' blob:; style-src 'self'; connect-src https://rum.cronitor.io; img-src 'self' data: blob: https://rum.cronitor.io; font-src 'self'; object-src 'none'; base-uri 'self';"
     />
     <title>ATS Document Scorer · Local Parseability &amp; Alignment Diagnostic</title>
     <meta
@@ -23,6 +23,9 @@
     <meta property="og:type" content="website" />
     <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
     <link rel="stylesheet" href="./styles.css" />
+    <!-- Cronitor RUM -->
+    <script async src="https://rum.cronitor.io/script.js"></script>
+    <script>window.cronitor = window.cronitor || function() { (window.cronitor.q = window.cronitor.q || []).push(arguments); }; cronitor('config', { clientKey: '5badf23bc4b7bb1eae3d2cd925dbfc88' });</script>
   </head>
   <body>
     <div class="ambient-canvas" aria-hidden="true"></div>
@@ -53,9 +56,9 @@
           </nav>
 
           <div class="header-actions">
-            <div class="local-status caption-4" role="status" aria-label="100% Local Processing — Zero network uploads">
+            <div class="local-status caption-4" role="status" aria-label="100% Local Document Processing — Your files never leave your browser">
               <span class="status-dot" aria-hidden="true"></span>
-              <span class="tabular">Local · 0 KB sent</span>
+              <span class="tabular">100% local parsing</span>
             </div>
 
             <button
@@ -113,8 +116,8 @@
               <dd class="caption-3 tabular mono">100 pts deterministic</dd>
             </div>
             <div class="hero-fact-item">
-              <dt class="caption-5 text-muted">Network egress</dt>
-              <dd class="caption-3 tabular mono">0 bytes (CSP locked)</dd>
+              <dt class="caption-5 text-muted">Resume uploads</dt>
+              <dd class="caption-3 tabular mono">0 bytes (local only)</dd>
             </div>
             <div class="hero-fact-item">
               <dt class="caption-5 text-muted">Parsers</dt>
@@ -374,7 +377,7 @@
 
     <footer class="site-footer glass-surface">
       <div class="container footer-inner caption-2">
-        <span>Zero external APIs · Zero network uploads · MIT License</span>
+        <span>100% local resume parsing · Anonymous Web Vitals via Cronitor RUM · MIT License</span>
         <div class="footer-links">
           <button type="button" id="open-privacy-btn" class="link-inline caption-2">Privacy &amp; methodology</button>
           <a href="./tests/test.html" class="link-inline caption-2">Built-in test suite</a>
@@ -389,7 +392,7 @@
       </div>
       <div class="dialog-body body-6">
         <p>
-          Every file you select is processed locally inside your browser using vendored pdfjs-dist and a native OOXML reader. A Content Security Policy sets connect-src to none so no data can leave this page.
+          Every file and job description you provide is processed strictly locally inside your browser using vendored pdfjs-dist and a native OOXML reader, and is never uploaded. The Content Security Policy restricts external connections solely to Cronitor RUM (rum.cronitor.io) for anonymous Core Web Vitals monitoring.
         </p>
         <p>
           Employers configure different ATS parsers and screening rules. This tool inspects deterministic machine readability signals: selectable character density, coordinate reading order, header or footer traps, standard section headings, and normalized job keyword overlap.

@@ -9,7 +9,7 @@ Clean-looking resumes frequently break inside automated parsers. Multi-column la
 ATS Document Scorer is a lightweight, browser-based diagnostic tool for `.pdf` and `.docx` resumes. It inspects raw text extraction, coordinate-based reading flow, structural entities, and job-description alignment, giving you an actionable 100-point report and a live view of the raw extracted text stream.
 
 **Why It's Different**
-- **Privacy by Design:** 100% client-side execution with a strict zero-network Content Security Policy, your files never leave your browser.
+- **Privacy by Design:** 100% client-side document processing with a strict Content Security Policy — your resumes and job descriptions never leave your browser.
 - **Transparent Scoring:** Every point is explained across four weighted categories, not hidden behind an opaque AI score.
 - **Instant & Free:** No accounts, no paywalls, and open-source under the MIT License.
 
@@ -28,8 +28,8 @@ A privacy-first, client-side web application that analyzes `.pdf` and `.docx` re
 
 ## Privacy & Architecture
 
-- **100% Local Processing:** All document parsing, coordinate inspection, entity extraction, keyword matching, and scoring run entirely inside your browser.
-- **Zero External Network Calls:** No telemetry, analytics, remote AI APIs, CDN scripts, or external font requests, enforced via a strict `Content-Security-Policy` in [`index.html`](./index.html).
+- **100% Local Processing:** All document parsing, coordinate inspection, entity extraction, keyword matching, and scoring run entirely inside your browser. No resume files, extracted text, or job descriptions are ever transmitted.
+- **Web Vitals & Privacy Notice:** The hosted site uses [Cronitor RUM](https://cronitor.io/real-user-monitoring) (`rum.cronitor.io`) solely for anonymous Core Web Vitals and page performance monitoring. It is the only external origin permitted by the strict `Content-Security-Policy` in [`index.html`](./index.html) (no ad trackers, no third-party fonts, no remote AI APIs).
 - **Zero Build Step / Zero npm:** Built with native ES2022+ modules (`<script type="module">`), JSDoc type contracts ([`src/types.js`](./src/types.js)), native `DecompressionStream` and `DOMParser` DOCX/ZIP parsing ([`src/parsers/zipReader.js`](./src/parsers/zipReader.js), [`src/parsers/docxParser.js`](./src/parsers/docxParser.js)), vendored `pdfjs-dist` ([`vendor/pdfjs/`](./vendor/pdfjs/)), and vendored Geist & Geist Mono fonts ([`vendor/fonts/`](./vendor/fonts/)).
 
 ## Scoring Rubric (100 Points)
